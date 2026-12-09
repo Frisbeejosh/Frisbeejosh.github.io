@@ -44,7 +44,7 @@ title: About
     .hero {
       display: grid;
       grid-template-columns: 220px 1fr;
-      gap: 3rem;
+      gap: 2.5rem 3rem;
       align-items: start;
       padding-bottom: 3rem;
       border-bottom: 1px solid var(--rule);
@@ -52,26 +52,11 @@ title: About
       animation: fadeUp 0.7s ease both;
     }
 
-    .hero-left { display: flex; flex-direction: column; gap: 1.25rem; }
-
     .profile-img {
       width: 100%;
       display: block;
       border-radius: 4px;
     }
-
-    .photo-caption {
-      font-family: var(--serif);
-      font-size: 0.82rem;
-      font-style: italic;
-      color: var(--ink-faint);
-      line-height: 1.5;
-      padding-top: 0.6rem;
-      border-top: 1px solid var(--rule);
-    }
-
-    .photo-caption a { color: var(--moss); text-decoration: none; }
-    .photo-caption a:hover { text-decoration: underline; }
 
     .hero-right { padding-top: 0.25rem; }
 
@@ -81,8 +66,19 @@ title: About
       font-weight: 300;
       line-height: 1.1;
       color: var(--ink);
-      margin-bottom: 1.5rem;
+      margin-bottom: 0.9rem;
     }
+
+    .hero-affil {
+      font-family: var(--serif);
+      font-size: 1rem;
+      font-style: italic;
+      line-height: 1.5;
+      color: var(--ink-faint);
+      margin-bottom: 1.4rem;
+    }
+    .hero-affil a { color: var(--moss); text-decoration: none; }
+    .hero-affil a:hover { text-decoration: underline; }
 
     .hero-bio {
       font-family: var(--serif);
@@ -95,7 +91,9 @@ title: About
     .hero-bio em { font-style: italic; }
 
     /* ---------- iNaturalist observations (sidebar) ---------- */
-    .inat-strip {
+    .inat-strip,
+    .spotify-wrap {
+      align-self: stretch;
       padding-top: 1rem;
       border-top: 1px solid var(--rule);
     }
@@ -103,8 +101,9 @@ title: About
     .inat-head {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
+      align-items: center;
       gap: 0.5rem;
+      height: 1.2rem;
       margin-bottom: 0.75rem;
     }
 
@@ -157,6 +156,9 @@ title: About
     .obs-card img.loaded { opacity: 1; }
     .obs-card:hover img { transform: scale(1.04); }
 
+    .obs-meta,
+    .obs-meta * { color: #fff !important; }
+
     .obs-meta {
       position: absolute;
       left: 0; right: 0; bottom: 0;
@@ -199,9 +201,8 @@ title: About
     .obs-fallback a { color: var(--moss); }
 
     .spotify-wrap {
-      margin-top: 1.75rem;
-      padding-top: 1.25rem;
-      border-top: 1px solid var(--rule);
+      display: flex;
+      flex-direction: column;
     }
 
     .spotify-label {
@@ -211,10 +212,14 @@ title: About
       letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--ink-faint);
+      height: 1.2rem;
+      display: flex;
+      align-items: center;
       margin-bottom: 0.75rem;
     }
 
-    .spotify-wrap iframe { border-radius: 4px; display: block; }
+    /* player grows to match the height of the observations column */
+    .spotify-wrap iframe { border-radius: 4px; display: block; flex: 1; min-height: 380px; }
 
     .section {
       margin-bottom: 4rem;
@@ -335,48 +340,48 @@ title: About
 <div class="page-wrapper">
 
   <div class="hero">
-    <div class="hero-left">
-      <img class="profile-img" src="./assets/images/prof_pic.jpg" alt="Joshua M. Felton">
-      <p class="photo-caption">
+    <!-- row 1: photo | name, affiliation, bio -->
+    <img class="profile-img" src="./assets/images/prof_pic.jpg" alt="Joshua M. Felton">
+
+    <div class="hero-right">
+      <h1 class="hero-name">joshua m. felton</h1>
+      <p class="hero-affil">
         phd candidate, <a href="https://blogs.cornell.edu/specht/">specht lab</a><br>
         section of plant biology &amp; l.h. bailey hortorium<br>
         cornell university
       </p>
-
-      <div class="inat-strip">
-        <div class="inat-head">
-          <p class="inat-label">iNaturalist observations</p>
-          <a class="inat-link" href="https://www.inaturalist.org/observations/josh_felton" target="_blank" rel="noopener">View all »</a>
-        </div>
-
-        <!-- placeholder tiles reserve the space so nothing jumps while photos load -->
-        <div class="obs-grid" id="obs-grid" aria-live="polite">
-          <div class="obs-card featured skeleton"></div>
-          <div class="obs-card skeleton"></div>
-          <div class="obs-card skeleton"></div>
-          <div class="obs-card skeleton"></div>
-          <div class="obs-card skeleton"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="hero-right">
-      <h1 class="hero-name">joshua m. felton</h1>
       <p class="hero-bio">
         Plant evolutionary biologist interested in reproductive biology. I use the Neotropical family
         <em>Bromeliaceae</em> to investigate how sexual systems influence population dynamics,
         broadly working to contextualize how reproductive biology shapes macroevolutionary trends.
       </p>
+    </div>
 
-      <div class="spotify-wrap">
-        <p class="spotify-label">currently listening</p>
-        <iframe
-          src="https://open.spotify.com/embed/playlist/0xH1RwmBILEqvDpouq4o0T"
-          width="100%" height="380" frameborder="0"
-          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-          loading="lazy">
-        </iframe>
+    <!-- row 2: iNaturalist | Spotify, sharing a row so their tops line up -->
+    <div class="inat-strip">
+      <div class="inat-head">
+        <p class="inat-label">iNaturalist observations</p>
+        <a class="inat-link" href="https://www.inaturalist.org/observations/josh_felton" target="_blank" rel="noopener">View all »</a>
       </div>
+
+      <!-- placeholder tiles reserve the space so nothing jumps while photos load -->
+      <div class="obs-grid" id="obs-grid" aria-live="polite">
+        <div class="obs-card featured skeleton"></div>
+        <div class="obs-card skeleton"></div>
+        <div class="obs-card skeleton"></div>
+        <div class="obs-card skeleton"></div>
+        <div class="obs-card skeleton"></div>
+      </div>
+    </div>
+
+    <div class="spotify-wrap">
+      <p class="spotify-label">currently listening</p>
+      <iframe
+        src="https://open.spotify.com/embed/playlist/0xH1RwmBILEqvDpouq4o0T"
+        width="100%" height="380" frameborder="0"
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+        loading="lazy">
+      </iframe>
     </div>
   </div>
 
