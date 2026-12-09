@@ -94,33 +94,19 @@ title: About
 
     .hero-bio em { font-style: italic; }
 
+    /* ---------- iNaturalist observations (sidebar) ---------- */
     .inat-strip {
-      margin-top: 1.25rem;
       padding-top: 1rem;
       border-top: 1px solid var(--rule);
-      overflow: hidden;
     }
 
-    .inat-strip table {
-      width: 100% !important;
-      max-width: 100% !important;
-      border-collapse: collapse;
-    }
-
-    .inat-strip img {
-      max-width: 100%;
-    }
-
-    .inat-link {
+    .inat-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
       margin-bottom: 0.75rem;
-      font-size: 0.78rem;
     }
-
-    .inat-link a {
-      color: var(--moss);
-      text-decoration: none;
-    }
-
 
     .inat-label {
       font-family: var(--sans);
@@ -129,9 +115,89 @@ title: About
       letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--ink-faint);
-      margin-bottom: 0.75rem;
     }
-    
+
+    .inat-link {
+      font-family: var(--sans);
+      font-size: 0.72rem;
+      color: var(--moss);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .inat-link:hover { text-decoration: underline; }
+
+    /* one big photo on top, 2x2 below */
+    .obs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.4rem;
+    }
+
+    .obs-card {
+      position: relative;
+      display: block;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      border-radius: 4px;
+      background: var(--moss-light);
+      color: var(--cream);
+      text-decoration: none;
+    }
+
+    .obs-card.featured { grid-column: span 2; }
+
+    .obs-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      opacity: 0;
+      transition: opacity 0.6s ease, transform 0.8s ease;
+    }
+    .obs-card img.loaded { opacity: 1; }
+    .obs-card:hover img { transform: scale(1.04); }
+
+    .obs-meta {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      padding: 2rem 0.7rem 0.6rem;
+      background: linear-gradient(to top, rgba(28,26,23,0.72), rgba(28,26,23,0));
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .obs-name {
+      font-family: var(--serif);
+      font-size: 0.9rem;
+      line-height: 1.2;
+    }
+    .obs-card.featured .obs-name { font-size: 1.15rem; }
+
+    .obs-sub {
+      font-family: var(--sans);
+      font-size: 0.66rem;
+      letter-spacing: 0.02em;
+      opacity: 0.85;
+      margin-top: 0.1rem;
+    }
+
+    /* small tiles: name appears on hover so the photos stay clean */
+    .obs-card:not(.featured) .obs-meta { opacity: 0; padding: 1.5rem 0.5rem 0.45rem; }
+    .obs-card:not(.featured) .obs-name { font-size: 0.78rem; }
+    .obs-card:not(.featured) .obs-sub { display: none; }
+    .obs-card:not(.featured):hover .obs-meta,
+    .obs-card:not(.featured):focus-visible .obs-meta { opacity: 1; }
+
+    .obs-card.skeleton { animation: pulse 1.4s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+
+    .obs-fallback {
+      grid-column: 1 / -1;
+      font-size: 0.82rem;
+      color: var(--ink-light);
+    }
+    .obs-fallback a { color: var(--moss); }
+
     .spotify-wrap {
       margin-top: 1.75rem;
       padding-top: 1.25rem;
@@ -258,6 +324,10 @@ title: About
       .page-wrapper { padding: 3rem 1.25rem 5rem; }
       .hero { grid-template-columns: 1fr; gap: 1.75rem; }
       .hero-name { font-size: 2.4rem; }
+      /* sidebar goes full width on phones: big photo, then a row of four */
+      .obs-grid { grid-template-columns: repeat(4, 1fr); }
+      .obs-card.featured { grid-column: span 4; aspect-ratio: 4 / 3; }
+      .obs-card.featured .obs-name { font-size: 1.3rem; }
     }
   </style>
 </head>
@@ -272,18 +342,21 @@ title: About
         section of plant biology &amp; l.h. bailey hortorium<br>
         cornell university
       </p>
-        <div class="inat-strip">
-        <p class="inat-label">iNaturalist observations</p>
 
-        <p class="inat-link">
-          <a href="https://www.inaturalist.org/observations/josh_felton">
-            View observations »
-          </a>
-        </p>
+      <div class="inat-strip">
+        <div class="inat-head">
+          <p class="inat-label">iNaturalist observations</p>
+          <a class="inat-link" href="https://www.inaturalist.org/observations/josh_felton" target="_blank" rel="noopener">View all »</a>
+        </div>
 
-        <script type="text/javascript" charset="utf-8"
-          src="https://www.inaturalist.org/observations/josh_felton.widget?layout=large&limit=5&order=desc&order_by=observed_on">
-        </script>
+        <!-- placeholder tiles reserve the space so nothing jumps while photos load -->
+        <div class="obs-grid" id="obs-grid" aria-live="polite">
+          <div class="obs-card featured skeleton"></div>
+          <div class="obs-card skeleton"></div>
+          <div class="obs-card skeleton"></div>
+          <div class="obs-card skeleton"></div>
+          <div class="obs-card skeleton"></div>
+        </div>
       </div>
     </div>
 
@@ -369,5 +442,104 @@ title: About
   </footer>
 
 </div>
+
+<script>
+(function () {
+  const USER = 'josh_felton';
+  const COUNT = 5;                     // 1 big photo + 2x2 tiles
+  const CACHE_KEY = 'inat-obs-v1';
+  const CACHE_MS = 60 * 60 * 1000;     // refetch at most once an hour per visitor
+  const API = 'https://api.inaturalist.org/v1/observations'
+    + '?user_login=' + USER
+    + '&photos=true&per_page=' + COUNT
+    + '&order_by=observed_on&order=desc';
+
+  const grid = document.getElementById('obs-grid');
+  if (!grid) return;
+
+  // iNat photo URLs come back as .../square.jpg (75px).
+  // Swap the size keyword: small = 240px, medium = 500px, large = 1024px.
+  const sized = (url, size) => url.replace(/\/square\./, '/' + size + '.');
+
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+
+  function slim(results) {
+    return results
+      .filter(o => o.photos && o.photos.length)
+      .map(o => {
+        const t = o.taxon || {};
+        return {
+          id: o.id,
+          url: o.uri || ('https://www.inaturalist.org/observations/' + o.id),
+          photo: o.photos[0].url,
+          sci: t.name || 'Unknown',
+          common: t.preferred_common_name || '',
+          italic: t.rank_level != null && t.rank_level <= 20, // genus and below
+          date: o.observed_on || '',
+          place: o.place_guess || ''
+        };
+      });
+  }
+
+  function fmtDate(d) {
+    if (!d) return '';
+    const dt = new Date(d + 'T12:00:00');
+    return isNaN(dt) ? d : dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  function render(obs) {
+    if (!obs.length) throw new Error('no observations');
+    grid.innerHTML = obs.map((o, i) => {
+      const featured = i === 0;
+      const small = sized(o.photo, 'small');
+      const medium = sized(o.photo, 'medium');
+      const large = sized(o.photo, 'large');
+      const name = o.italic ? '<em>' + esc(o.sci) + '</em>' : esc(o.sci);
+      const sub = [o.common, fmtDate(o.date)].filter(Boolean).map(esc).join(' · ');
+      const src = featured
+        ? 'src="' + medium + '" srcset="' + medium + ' 500w, ' + large + ' 1024w" sizes="(max-width: 680px) 100vw, 220px"'
+        : 'src="' + small + '" srcset="' + small + ' 240w, ' + medium + ' 500w" sizes="(max-width: 680px) 25vw, 108px"';
+      return '<a class="obs-card' + (featured ? ' featured' : '') + '" href="' + esc(o.url) + '" target="_blank" rel="noopener" title="' + esc(o.common ? o.sci + ' (' + o.common + ')' : o.sci) + '">'
+        + '<img ' + src + ' alt="' + esc(o.common || o.sci) + '"'
+        + (featured ? '' : ' loading="lazy"') + ' decoding="async">'
+        + '<div class="obs-meta"><div class="obs-name">' + name + '</div>'
+        + (sub ? '<div class="obs-sub">' + sub + '</div>' : '')
+        + '</div></a>';
+    }).join('');
+
+    // fade each photo in once it has actually loaded
+    grid.querySelectorAll('img').forEach(img => {
+      const show = () => img.classList.add('loaded');
+      if (img.complete) show(); else img.addEventListener('load', show, { once: true });
+      img.addEventListener('error', show, { once: true });
+    });
+  }
+
+  function fallback() {
+    grid.innerHTML = '<p class="obs-fallback">Observations couldn’t load right now. '
+      + '<a href="https://www.inaturalist.org/observations/' + USER + '">See them on iNaturalist ↗</a></p>';
+  }
+
+  // Serve from cache first so repeat visits are instant
+  let cached = null;
+  try {
+    const c = JSON.parse(localStorage.getItem(CACHE_KEY));
+    if (c && Date.now() - c.t < CACHE_MS && c.d && c.d.length) cached = c.d;
+  } catch (e) {}
+
+  if (cached) { render(cached); return; }
+
+  fetch(API, { headers: { Accept: 'application/json' } })
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(data => {
+      const obs = slim(data.results || []);
+      render(obs);
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), d: obs })); } catch (e) {}
+    })
+    .catch(fallback);
+})();
+</script>
 </body>
 </html>
